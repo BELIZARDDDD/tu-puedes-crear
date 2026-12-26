@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101012">
+  <meta name="description" content="Portafolio en construcción de Tofu, editor de videos. Pide una edición o aprovecha un short de prueba gratis.">
+  <title>Portafolio de Tofu — editor de videos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #101012;
+      --panel: #17171b;
+      --panel-2: #1e1d23;
+      --line: #34313d;
+      --paper: #f4f0fa;
+      --muted: #aaa3b5;
+      --lilac: #c6a0ff;
+      --lilac-bright: #d8baff;
+      --lime: #c7f57a;
+      --pixel: 4px;
+      --mono: "Pixelify Sans", "Lucida Console", "Courier New", monospace;
+      --sans: "Pixelify Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --pixel-heading: "VT323", "Lucida Console", monospace;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--sans);
+      font-size: 19px;
+      line-height: 1.6;
+      background: #101012;
+    }
+    a { color: inherit; }
+    button, input, textarea, select { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    .wrap { width: min(1440px, calc(100% - 56px)); margin-inline: auto; }
+    .mono { font-family: var(--mono); letter-spacing: .035em; }
+    .pixel-icon { display: inline-block; width: 40px; height: 40px; object-fit: contain; image-rendering: pixelated; flex: 0 0 auto; }
+    .pixel-icon.small { width: 24px; height: 24px; }
+    .topline { height: 4px; background: linear-gradient(90deg, var(--lilac) 0 38%, #514469 38% 62%, var(--lime) 62% 74%, transparent 74%); }
+    header { border-bottom: 1px solid #28252e; background: rgba(16,16,18,.9); }
+    .nav { min-height: 96px; display: flex; align-items: center; justify-content: space-between; gap: 32px; }
+    .brand { text-decoration: none; display: inline-flex; gap: 16px; align-items: center; font: 800 17px var(--mono); letter-spacing: .045em; white-space: nowrap; }
+    .brand-gif { width: 72px; height: 72px; object-fit: contain; image-rendering: pixelated; flex: 0 0 auto; }
+    .nav-links { display: flex; align-items: center; gap: clamp(24px, 3.5vw, 60px); color: var(--muted); font: 24px var(--pixel-heading); text-transform: uppercase; }
+    .nav-links a { text-decoration: none; }
+    .nav-links a:hover { color: var(--lilac-bright); }
+    .nav-cta { color: var(--ink) !important; background: var(--lilac); padding: 15px 21px; font: 24px var(--pixel-heading); }
+    .nav-cta:hover { background: var(--lilac-bright); }
+    .hero { position: relative; padding: clamp(82px, 12vw, 148px) 0 84px; overflow: hidden; }
+    .hero-grid { display: grid; grid-template-columns: 1.45fr .85fr; gap: 24px; align-items: center; }
+    .eyebrow { color: var(--lime); font: 24px var(--pixel-heading); letter-spacing: .02em; line-height: 1.35; text-transform: uppercase; }
+    .eyebrow::before { content: "▰ "; color: var(--lilac); }
+    h1 { margin: 22px 0 22px; max-width: 800px; font-family: var(--pixel-heading); font-weight: 400; font-size: clamp(72px, 10vw, 122px); line-height: .82; letter-spacing: 0; }
+    h1 span { color: var(--lilac); text-shadow: 2px 2px 0 #4b3667; }
+    .hero-copy { max-width: 850px; color: #c0bac8; font-size: 25px; }
+    .hero-copy strong { color: var(--paper); }
+    .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .button { min-height: 58px; padding: 15px 22px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; border: 1px solid var(--lilac); color: var(--ink); background: var(--lilac); font: 700 16px var(--mono); text-transform: uppercase; letter-spacing: .035em; box-shadow: 4px 4px 0 #543d6d; transition: transform .15s ease, box-shadow .15s ease, background .15s ease; }
+    .button:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #543d6d; background: var(--lilac-bright); }
+    .button.secondary { background: transparent; color: var(--paper); box-shadow: none; border-color: #57505f; }
+    .button.secondary:hover { border-color: var(--lilac); color: var(--lilac-bright); }
+    .micro { color: var(--muted); font: 15px var(--mono); }
+    .hero-art { min-height: 420px; position: relative; display: grid; justify-items: start; align-items: center; }
+    .hero-gif { display: block; width: min(100%, 430px); height: auto; object-fit: contain; image-rendering: pixelated; }
+    section { padding: 96px 0; }
+    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 34px; }
+    .kicker { color: var(--lilac); font: 24px var(--pixel-heading); line-height: 1.35; text-transform: uppercase; letter-spacing: 0; }
+    h2 { margin: 10px 0 0; font-family: var(--pixel-heading); font-weight: 400; font-size: clamp(48px, 5.5vw, 72px); line-height: .9; letter-spacing: 0; }
+    .section-note { color: var(--muted); max-width: 470px; margin: 0; font-size: 19px; }
+    .portfolio { background: #141316; border-block: 1px solid #28252e; }
+    .portfolio-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .work-card { background: var(--panel); border: 1px solid #494052; min-height: 275px; overflow: hidden; box-shadow: 5px 5px 0 #27212e; }
+    .work-link { display: block; color: inherit; text-decoration: none; }
+    .work-art { height: 185px; position: relative; overflow: hidden; background-color: #221d2a; }
+    .work-art::before { content: "?"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--lilac-bright); font: 900 118px/1 var(--mono); text-shadow: 8px 8px 0 #503965; transition: transform .15s ease, color .15s ease; }
+    .work-art::after { content: "TU PRÓXIMO VIDEO"; position: absolute; left: 17px; bottom: 15px; color: rgba(255,255,255,.76); font: 15px var(--mono); text-shadow: 1px 1px #141316; }
+    .work-card:hover .work-art::before { transform: translateY(-4px); color: var(--lime); }
+    .work-card:hover .work-meta b { color: var(--lilac-bright); }
+    .work-art.art-a { background: linear-gradient(135deg,#3e2d51,#1d1923 70%); }
+    .work-art.art-b { background: linear-gradient(150deg,#272d39,#1a1721 62%); }
+    .work-art.art-c { background: linear-gradient(125deg,#39303f,#17191e 70%); }
+    .work-meta { padding: 18px; }
+    .work-meta b { display: block; font: 30px var(--pixel-heading); }
+    .work-meta span { display: block; margin-top: 8px; color: var(--muted); font: 14px var(--mono); }
+    .work-footer { margin-top: 24px; color: var(--muted); font-size: 18px; }
+    .work-footer strong { color: var(--lilac-bright); }
+    .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .service { background: var(--panel); border: 1px solid #36313e; padding: 27px; min-height: 245px; position: relative; }
+    .service-num { font: 13px var(--mono); color: var(--lime); }
+    .service h3 { margin: 21px 0 11px; font: 36px var(--pixel-heading); }
+    .service p { margin: 0; color: var(--muted); font-size: 19px; }
+    .service .tag { display: inline-block; margin-top: 22px; color: var(--lilac-bright); font: 14px var(--mono); text-transform: uppercase; }
+    .pricing { background: #141316; border-block: 1px solid #28252e; }
+    .price-layout { display: grid; grid-template-columns: 1fr .95fr; gap: 24px; align-items: start; }
+    .price-box, .calc-box { border: 1px solid #3a3541; background: var(--panel); padding: 28px; }
+    .price-box h3, .calc-box h3 { font: 34px var(--pixel-heading); margin: 0 0 21px; }
+    .price-row { display: flex; align-items: baseline; justify-content: space-between; gap: 22px; padding: 17px 0; border-top: 1px solid #302d34; }
+    .price-row b { font: 31px var(--pixel-heading); }
+    .price-row p { margin: 6px 0 0; color: var(--muted); font: 26px var(--pixel-heading); }
+    .price { white-space: nowrap; color: var(--lilac-bright); font: 34px var(--pixel-heading); }
+    .price-note { margin: 19px 0 0; color: var(--muted); font: 26px/1.1 var(--pixel-heading); }
+    .field { margin: 17px 0; }
+    .field label { display: block; margin-bottom: 9px; color: #c7c0ce; font: 25px var(--pixel-heading); text-transform: uppercase; }
+    .field input, .field select, .field textarea { display: block; width: 100%; background: #111114; border: 1px solid #45404c; color: var(--paper); padding: 15px 16px; outline: none; border-radius: 0; font: 27px var(--pixel-heading); }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--lilac); box-shadow: 0 0 0 2px #c6a0ff25; }
+    .field textarea { min-height: 93px; resize: vertical; }
+    .estimate { margin-top: 20px; padding: 17px; border: 1px dashed #665375; background: #201b26; display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
+    .estimate span { color: var(--muted); font: 25px var(--pixel-heading); text-transform: uppercase; }
+    .estimate strong { color: var(--lime); font: 36px var(--pixel-heading); }
+    .calc-hint { color: var(--muted); min-height: 54px; font: 25px/1.15 var(--pixel-heading); }
+    .promo { padding: 0 0 86px; background: #141316; }
+    .promo-box { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 30px; padding: 34px; border: 1px solid #775b92; background: linear-gradient(115deg,#241c2c,#19171c 62%); box-shadow: 6px 6px 0 #35283e; }
+    .promo-label { color: var(--lime); font: 13px var(--mono); text-transform: uppercase; }
+    .promo h2 { font-size: clamp(46px,5vw,62px); margin: 11px 0; }
+    .promo p { color: #c0bac8; max-width: 720px; margin: 0; font-size: 19px; }
+    .coupon { min-width: 250px; text-align: center; border: 1px dashed var(--lilac); padding: 22px; background: #17151c; }
+    .coupon small { display: block; color: var(--muted); font: 26px var(--pixel-heading); text-transform: uppercase; }
+    .coupon strong { display: block; color: var(--lilac-bright); margin: 9px 0; font: 36px var(--pixel-heading); letter-spacing: .04em; }
+    .coupon button { color: var(--lime); background: transparent; border: 0; cursor: pointer; font: 25px var(--pixel-heading); text-decoration: underline; }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 55px; }
+    .youtube-cat { display: block; width: min(100%, 390px); height: auto; margin: 68px 0 0; object-fit: contain; image-rendering: pixelated; }
+    .about-copy { color: #c0bac8; font-size: 19px; }
+    .about-copy p:first-child { margin-top: 0; }
+    .about-copy strong { color: var(--paper); }
+    .about-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid #37323e; }
+    .about-list li { padding: 20px 0; border-bottom: 1px solid #37323e; color: #ded8e5; font-size: 18px; }
+    .about-list li::before { content: "[+] "; color: var(--lime); font: 14px var(--mono); }
+    .tool-card { display: flex; align-items: center; gap: 20px; margin: 28px 0; padding: 22px; border: 1px solid #4c4360; background: #17151c; box-shadow: 5px 5px 0 #292331; }
+    .tool-card img { width: 112px; height: 112px; object-fit: contain; image-rendering: pixelated; }
+    .tool-card span, .tool-card small { display: block; color: var(--muted); font: 16px var(--mono); text-transform: uppercase; }
+    .tool-card strong { display: block; margin: 7px 0; color: var(--paper); font: 32px var(--pixel-heading); }
+    .social-section { border-block: 1px solid #3a3342; background: #141316; }
+    .social-head { display: flex; justify-content: space-between; align-items: end; gap: 30px; margin-bottom: 32px; }
+    .social-head p { max-width: 520px; margin: 0; color: var(--muted); font-size: 19px; }
+    .social-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+    .social-card { display: flex; min-height: 208px; align-items: center; gap: 18px; padding: 24px; border: 2px solid var(--social-accent, #5865f2); background: #17171b; box-shadow: 5px 5px 0 #28264c; }
+    .social-card.discord { --social-accent: #5865f2; }
+    .social-card.youtube { --social-accent: #e54c58; box-shadow: 5px 5px 0 #3c252b; }
+    .social-card.x-profile { --social-accent: #aaa7b2; box-shadow: 5px 5px 0 #2c2b31; }
+    .social-card.tiktok { --social-accent: #73d9d4; box-shadow: 5px 5px 0 #25383a; }
+    .social-avatar { width: 142px; height: 142px; display: grid; flex: 0 0 auto; place-items: center; border: 2px solid var(--social-accent, #5865f2); background: #272946; color: var(--paper); font: 800 38px var(--mono); image-rendering: pixelated; }
+    .social-avatar img { width: 126px; height: 126px; object-fit: contain; image-rendering: pixelated; }
+    .social-info { min-width: 0; flex: 1; }
+    .social-info span, .social-info small { display: block; color: var(--muted); font: 15px var(--mono); text-transform: uppercase; }
+    .social-info strong { display: block; margin: 7px 0; color: var(--paper); font: 700 19px var(--mono); overflow-wrap: anywhere; }
+    .social-card .button { min-height: 48px; padding: 11px 13px; font-size: 14px; }
+    .contact-title { display: flex; align-items: center; gap: 14px; margin: 10px 0 20px; }
+    .contact-title .pixel-icon { width: 124px; height: 124px; }
+    .contact-title h2 { margin: 0; }
+    .contact { background: #141316; border-top: 1px solid #28252e; }
+    .contact-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 50px; }
+    .contact-copy p { color: var(--muted); font-size: 17px; max-width: 460px; }
+    .payment-line { margin-top: 28px; padding-top: 22px; border-top: 1px solid #36323b; color: #d6d0dc; font: 14px var(--mono); }
+    .payment-line span { color: var(--lime); }
+    form { border: 1px solid #37323e; background: var(--panel); padding: 28px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+    .checkline { display: flex; gap: 11px; align-items: flex-start; color: var(--muted); font-size: 15px; margin: 14px 0 19px; }
+    .checkline input { accent-color: var(--lilac); margin-top: 3px; }
+    .form-message { min-height: 26px; margin: 14px 0 0; color: var(--lime); font: 14px var(--mono); }
+    .form-message.error { color: #ff9aaf; }
+    footer { border-top: 1px solid #2b2730; padding: 28px 0; color: #aaa3b5; font: 14px var(--mono); }
+    .footer-inner { display: flex; justify-content: space-between; gap: 16px; }
+    .toast { position: fixed; bottom: 20px; left: 50%; z-index: 5; transform: translate(-50%, 15px); opacity: 0; pointer-events: none; padding: 13px 18px; color: var(--ink); background: var(--lime); font: 13px var(--mono); transition: .2s ease; }
+    .toast.show { opacity: 1; transform: translate(-50%,0); }
+    @media (max-width: 780px) {
+      .nav { min-height: 86px; }.brand { gap: 12px; font-size: 14px; }.brand-gif { width: 58px; height: 58px; }.nav-links { gap: 14px; }.nav-links a:not(.nav-cta) { display: none; }.nav-cta { padding: 12px 15px; font-size: 20px; }
+      .hero-grid, .price-layout, .about-grid, .contact-grid { grid-template-columns: 1fr; }
+      .hero { padding-top: 82px; }.hero-art { min-height: 350px; justify-items: center; }.hero-gif { max-width: 380px; }
+      .portfolio-grid, .services-grid { grid-template-columns: 1fr 1fr; }
+      .portfolio-grid .work-card:last-child { display: none; }
+      .promo-box { grid-template-columns: 1fr; }.coupon { width: 100%; }
+      .section-head { align-items: start; flex-direction: column; }
+      .social-head { align-items: start; flex-direction: column; }
+      .social-grid { grid-template-columns: 1fr; }
+    }
+    @media (min-width: 781px) and (max-width: 1050px) { .social-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 500px) {
+      .wrap { width: min(100% - 28px, 1440px); }
+      .nav { min-height: 70px; gap: 10px; }.brand { gap: 8px; font-size: 12px; }.brand-gif { width: 42px; height: 42px; }.nav-cta { padding: 9px 10px; font-size: 16px; }
+      h1 { font-size: clamp(56px, 17vw, 84px); }
+      section { padding: 76px 0; }.portfolio-grid, .services-grid { grid-template-columns: 1fr; }
+      .portfolio-grid .work-card:last-child { display: block; }.work-card { min-height: 0; }
+      .work-art { height: 160px; }.form-grid { grid-template-columns: 1fr; }
+      form, .price-box, .calc-box { padding: 18px; }.footer-inner { flex-direction: column; }
+      .social-card { gap: 14px; padding: 18px; }.social-avatar { width: 112px; height: 112px; font-size: 29px; }.social-avatar img { width: 96px; height: 96px; }
+      .contact-title .pixel-icon { width: 96px; height: 96px; }
+      .tool-card { padding: 16px; gap: 14px; }.tool-card img { width: 82px; height: 82px; }
+      .hero-actions .button { width: 100%; }
+      .hero-art { min-height: 300px; justify-items: center; }.hero-gif { max-width: 320px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="topline"></div>
+  <header>
+    <nav class="nav wrap" aria-label="Navegación principal">
+      <a class="brand" href="#inicio" aria-label="EDITOR DE VIDEOS, TOFU, inicio"><img class="brand-gif" src="assets/tofu-mascot.gif" alt=""> EDITOR DE VIDEOS | TOFU</a>
+      <div class="nav-links">
+        <a href="#trabajos">trabajos</a>
+        <a href="#precios">precios</a>
+        <a href="#sobre-mi">sobre mí</a>
+        <a href="#redes">redes</a>
+        <a class="nav-cta" href="#pedido">pedir edición ↗</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow">editor independiente · portafolio en construcción</div>
+          <h1>Portafolio<br>de <span>Tofu.</span></h1>
+          <p class="hero-copy">Edito videos con humor, energía y una historia que se siente. Estoy armando mi portafolio: <strong>tu proyecto podría ser uno de los primeros en aparecer.</strong></p>
+          <div class="hero-actions">
+            <a class="button" href="#pedido">Pide un short gratis <span aria-hidden="true">↗</span></a>
+            <a class="button secondary" href="#precios">ver precios</a>
+          </div>
+          <p class="micro" style="margin-top:17px">Una prueba gratis por persona · cupos sujetos a disponibilidad</p>
+        </div>
+        <div class="hero-art"><img class="hero-gif" src="assets/pixel-cat.gif" alt="Gato pixel art animado"></div>
+      </div>
+    </section>
+
+    <section class="portfolio" id="trabajos">
+      <div class="wrap">
+        <div class="section-head"><div><div class="kicker">Galería</div><h2>El portafolio está<br>tomando forma.</h2></div><p class="section-note">Estos espacios esperan sus primeros proyectos reales. No hay trabajos de clientes publicados todavía; cada pedido ayuda a completar la galería.</p></div>
+        <div class="portfolio-grid">
+          <article class="work-card"><a class="work-link" href="#pedido" aria-label="Pedir un short de comedia"><div class="work-art art-a" aria-hidden="true"></div><div class="work-meta"><b>Este video te está esperando</b><span>SHORT DE COMEDIA · PIDE TU PRUEBA ↗</span></div></a></article>
+          <article class="work-card"><a class="work-link" href="#pedido" aria-label="Pedir la edición de un video largo"><div class="work-art art-b" aria-hidden="true"></div><div class="work-meta"><b>Tu próximo video empieza aquí</b><span>VIDEO LARGO · CUÉNTAME TU IDEA ↗</span></div></a></article>
+          <article class="work-card"><a class="work-link" href="#pedido" aria-label="Consultar por una edición a medida"><div class="work-art art-c" aria-hidden="true"></div><div class="work-meta"><b>Hagamos realidad tu idea</b><span>EDICIÓN A MEDIDA · COTIZA AQUÍ ↗</span></div></a></article>
+        </div>
+        <p class="work-footer">¿Te gustaría aparecer aquí? <strong>Con tu permiso, puedo sumar el resultado a mi portafolio.</strong> La autorización es opcional.</p>
+      </div>
+    </section>
+
+    <section id="servicios">
+      <div class="wrap">
+        <div class="section-head"><div><div class="kicker">Servicios</div><h2>Un corte a la medida.</h2></div><p class="section-note">Tengo un estilo propio, pero me adapto a la referencia, el canal y la audiencia que tengas en mente.</p></div>
+        <div class="services-grid">
+          <article class="service"><span class="service-num">COMEDIA</span><h3>Videos con timing.</h3><p>Cortes, pausas, acercamientos, subtítulos y recursos visuales para que cada remate tenga su momento.</p><span class="tag">mi fuerte ★</span></article>
+          <article class="service"><span class="service-num">SHORTS</span><h3>Directo al punto.</h3><p>Clips verticales para Shorts, Reels o TikTok, pensados para atrapar desde los primeros segundos.</p><span class="tag">vertical · ágil · claro</span></article>
+          <article class="service"><span class="service-num">A TU ESTILO</span><h3>Probemos algo nuevo.</h3><p>Puedo seguir una referencia que te guste y explorar otros tipos de edición. Las miniaturas también están disponibles, aunque no son mi especialidad.</p><span class="tag">lo conversamos</span></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="pricing" id="precios">
+      <div class="wrap">
+        <div class="section-head"><div><div class="kicker">Precios iniciales</div><h2>Claro desde el comienzo.</h2></div><p class="section-note">Valores en dólares estadounidenses (USD). Si el proyecto tiene requisitos especiales, confirmamos el total antes de empezar.</p></div>
+        <div class="price-layout">
+          <div class="price-box">
+            <h3>Tarifas de lanzamiento</h3>
+            <div class="price-row"><div><b>Video largo · hasta 5 min</b><p>$1 hasta 1 min; después, +$0.50 por cada bloque de 30 s. Máximo $5.</p></div><span class="price">Desde $1</span></div>
+            <div class="price-row"><div><b>Video largo · más de 5 y hasta 10 min</b><p>Se cobra como el primer tramo de video largo.</p></div><span class="price">$5</span></div>
+            <div class="price-row"><div><b>Video largo · hasta 15 min</b><p>Se suma $5 por cada tramo adicional de 5 min.</p></div><span class="price">$10</span></div>
+            <div class="price-row"><div><b>Video largo · hasta 20 min</b><p>Incluye el siguiente tramo de edición.</p></div><span class="price">$15</span></div>
+            <div class="price-row"><div><b>Short individual · hasta 1 min</b><p>Por cada 30 s extra: +$0.50.</p></div><span class="price">$1</span></div>
+            <div class="price-row"><div><b>Pack de 3 shorts · hasta 1 min c/u</b><p>El precio de $2.50 aplica si cada short dura hasta 1 min. Si alguno supera ese límite, deja de aplicar el pack y los 3 shorts se cobran por separado con la tarifa individual correspondiente a la duración de cada uno.</p></div><span class="price">$2.50</span></div>
+            <p class="price-note">Los videos largos de más de 10 minutos aumentan $5 por cada tramo adicional de 5 minutos. El precio final se confirma según el material y el trabajo acordado.</p>
+          </div>
+          <div class="calc-box">
+            <h3>Calcula un precio orientativo</h3>
+            <div class="field"><label for="calc-type">Tipo de edición</label><select id="calc-type"><option value="long">Video largo</option><option value="short">Short individual</option><option value="pack">Pack de 3 shorts</option></select></div>
+            <div class="form-grid" id="long-field">
+              <div class="field"><label for="long-minutes">Minutos</label><input id="long-minutes" type="number" min="0" step="1" value="10" inputmode="numeric"></div>
+              <div class="field"><label for="long-seconds">Segundos</label><input id="long-seconds" type="number" min="0" max="59" step="1" value="0" inputmode="numeric"></div>
+            </div>
+            <div class="field" id="short-field" hidden><label for="short-seconds">Duración del video (segundos)</label><input id="short-seconds" type="number" min="1" step="1" value="60" inputmode="numeric"></div>
+            <div class="estimate"><span>Estimado inicial</span><strong id="estimate">$5.00</strong></div>
+            <p class="calc-hint" id="calc-hint">Hasta 10 min: $5. Después, +$5 por cada bloque de hasta 5 min.</p>
+            <a class="button secondary" href="#pedido" style="width:100%">Pedir cotización ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="promo">
+      <div class="wrap promo-box">
+        <div><div class="promo-label">✦ promoción para primeros proyectos</div><h2>Probemos con un short.</h2><p>Usa el código en tu solicitud para pedir un short de hasta 60 segundos gratis como prueba experimental de edición. Una prueba por persona y sujeta a disponibilidad; coordinamos los detalles antes de comenzar. <strong>Las promociones y nuevos códigos se anunciarán en mi perfil de X.</strong><br><strong>Para canjear esta promoción, debes autorizar que el video aparezca en mi portafolio.</strong></p></div>
+        <div class="coupon"><small>CODE</small><strong id="promo-code">FREESHORTX</strong><button type="button" id="copy-code">copiar código</button></div>
+      </div>
+    </section>
+
+    <section id="sobre-mi">
+      <div class="wrap about-grid">
+        <div><div class="kicker">Experiencia y herramientas</div><h2>2 años subiendo<br>videos en YouTube.</h2><img class="youtube-cat" src="assets/youtube-cat.gif" alt="Gato animado junto al título de mis videos en YouTube"></div>
+        <div class="about-copy"><p>Llevo <strong>2 años publicando videos en YouTube</strong>. Mi punto fuerte son los videos de comedia: encontrar el ritmo, cuidar los silencios y hacer que cada remate llegue bien.</p><p>También puedo compartir ideas para mantener la atención de la audiencia y preparar tus publicaciones. Si ya tienes una referencia de edición, la usamos como punto de partida; si no, buscamos un estilo que te represente.</p>
+          <div class="tool-card"><img src="assets/premiere-icon.png" alt="Icono de Adobe Premiere Pro"><div><span>Herramienta de edición</span><strong>Adobe Premiere Pro</strong><small>Edición de video y contenido para redes</small></div></div>
+          <ul class="about-list"><li>Edición de video largo y formato vertical</li><li>Estilo propio o adaptación a una referencia</li><li>Consejos de ritmo, audiencia y publicación</li><li>Miniaturas disponibles bajo consulta</li></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="social-section" id="redes">
+      <div class="wrap">
+        <div class="social-head"><div><div class="kicker">Redes y contacto</div><h2>¿Tienes dudas? Hablemos.</h2></div><p>Puedes buscarme en mis redes para consultar tu proyecto. Compartiré las promociones y códigos activos en X.</p></div>
+        <div class="social-grid">
+          <article class="social-card discord"><div class="social-avatar"><img src="assets/discord-icon.png" alt=""></div><div class="social-info"><span>Discord</span><strong>tofulinshiss</strong><small>Busca este usuario</small></div><button class="button secondary" type="button" id="copy-discord">Copiar</button></article>
+          <article class="social-card youtube"><div class="social-avatar"><img src="assets/youtube-icon.png" alt=""></div><div class="social-info"><span>YouTube</span><strong>太陽 | BELIZARDINA</strong><small>@zardina_random</small></div><a class="button secondary" href="https://www.youtube.com/@zardina_random" target="_blank" rel="noopener noreferrer">Abrir ↗</a></article>
+          <article class="social-card x-profile"><div class="social-avatar"><img src="assets/x-icon.png" alt=""></div><div class="social-info"><span>X</span><strong>@sh1zzzukv</strong><small>Promociones y novedades</small></div><a class="button secondary" href="https://x.com/sh1zzzukv" target="_blank" rel="noopener noreferrer">Abrir ↗</a></article>
+          <article class="social-card tiktok"><div class="social-avatar"><img src="assets/tiktok-icon.png" alt=""></div><div class="social-info"><span>TikTok</span><strong>@justkiyobtw</strong><small>Escríbeme por TikTok</small></div><a class="button secondary" href="https://www.tiktok.com/@justkiyobtw" target="_blank" rel="noopener noreferrer">Abrir ↗</a></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact" id="pedido">
+      <div class="wrap contact-grid">
+        <div class="contact-copy"><div class="kicker">Primer contacto</div><div class="contact-title"><img class="pixel-icon" src="assets/email-icon.png" alt="Icono de correo"><h2>Cuéntame tu idea.</h2></div><p>Dime qué quieres editar, la duración aproximada y el estilo que buscas. Te responderé para confirmar disponibilidad, plazo y precio final antes de iniciar.</p><div class="payment-line">PAGOS: <span>PayPal</span> · <span>BancoEstado Chile</span><br><small>Coordinamos el método de pago al confirmar el proyecto.</small></div></div>
+        <form id="order-form" action="https://formsubmit.co/sofia.cabrera1311@gmail.com" method="POST">
+          <input type="hidden" name="_subject" value="Nueva solicitud de edición | Portafolio de Tofu">
+          <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
+          <div class="form-grid">
+            <div class="field"><label for="client-name">Tu nombre</label><input id="client-name" name="name" required autocomplete="name" placeholder="¿Cómo te llamas?"></div>
+            <div class="field"><label for="client-email">Tu correo</label><input id="client-email" name="email" type="email" required autocomplete="email" placeholder="para poder responderte"></div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label for="order-type">¿Qué necesitas?</label><select id="order-type" name="service"><option>Video largo</option><option>Short individual</option><option>Pack de 3 shorts</option><option>Miniatura</option><option>Otro / quiero consultar</option></select></div>
+            <div class="field"><label for="promo-input">code</label><input id="promo-input" name="promo"></div>
+          </div>
+          <div class="field"><label for="project-details">Cuéntame un poco más</label><textarea id="project-details" name="details" required placeholder="Duración, estilo o referencia, enlace a tus archivos y cualquier detalle útil…"></textarea></div>
+          <label class="checkline"><input type="checkbox" id="portfolio-ok" name="portfolioPermission"><span>Autorizo que el resultado pueda mostrarse en este portafolio. Es obligatorio para canjear FREESHORTX y opcional para los pedidos normales.</span></label>
+          <button class="button" type="submit">Preparar solicitud ↗</button>
+          <p class="form-message" id="form-message" aria-live="polite">Al enviar, recibiré los datos para responderte por correo.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap footer-inner"><span>© EDITOR DE VIDEOS | TOFU · PORTAFOLIO EN CONSTRUCCIÓN</span></div></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // FormSubmit reenvía las solicitudes al correo indicado en este endpoint.
+    // La primera solicitud requiere confirmar la dirección desde el correo de activación.
+    const ORDER_ENDPOINT = "https://formsubmit.co/ajax/sofia.cabrera1311@gmail.com";
+    const typeSelect = document.getElementById("calc-type");
+    const longField = document.getElementById("long-field");
+    const shortField = document.getElementById("short-field");
+    const shortLabel = shortField.querySelector("label");
+    const longInput = document.getElementById("long-minutes");
+    const longSecondsInput = document.getElementById("long-seconds");
+    const shortInput = document.getElementById("short-seconds");
+    const estimate = document.getElementById("estimate");
+    const calcHint = document.getElementById("calc-hint");
+    const usd = amount => "$" + amount.toFixed(2);
+
+    function updateEstimate() {
+      const kind = typeSelect.value;
+      longField.hidden = kind !== "long";
+      shortField.hidden = kind !== "short";
+      shortLabel.textContent = "Duración de cada short (segundos)";
+      let amount = 0;
+      if (kind === "long") {
+        const minutes = Math.max(0, Number(longInput.value) || 0);
+        const seconds = Math.min(59, Math.max(0, Number(longSecondsInput.value) || 0));
+        const durationSeconds = minutes * 60 + seconds;
+        if (durationSeconds <= 300) {
+          amount = durationSeconds <= 60 ? 1 : 1 + Math.ceil((durationSeconds - 60) / 30) * .5;
+          calcHint.textContent = "Hasta 1 min: $1. Luego, +$0.50 por cada bloque de 30 s, con tope de $5 hasta 5 min.";
+        } else if (durationSeconds <= 600) {
+          amount = 5;
+          calcHint.textContent = "Más de 5 y hasta 10 min: $5.";
+        } else {
+          amount = 5 + Math.ceil((durationSeconds - 600) / 300) * 5;
+          calcHint.textContent = "Más de 10 min: +$5 por cada bloque de hasta 5 min.";
+        }
+      } else if (kind === "short") {
+        const secs = Math.max(1, Number(shortInput.value) || 1);
+        amount = secs <= 60 ? 1 : 1 + Math.ceil((secs - 60) / 30) * .5;
+        calcHint.textContent = "Hasta 60 s: $1. Después, +$0.50 por cada bloque de hasta 30 s.";
+      } else {
+        amount = 2.5;
+        calcHint.textContent = "Pack de $2.50 si cada short dura hasta 60 s. Si alguno supera ese límite, deja de aplicar el pack y los 3 se cobran por separado con la tarifa individual según la duración de cada uno.";
+      }
+      estimate.textContent = usd(amount);
+    }
+    function clampLongSeconds() {
+      if (longSecondsInput.value === "") return;
+      const seconds = Number(longSecondsInput.value);
+      if (!Number.isFinite(seconds)) return;
+      longSecondsInput.value = String(Math.min(59, Math.max(0, Math.trunc(seconds))));
+    }
+    [typeSelect, longInput, shortInput].forEach(el => el.addEventListener("input", updateEstimate));
+    longSecondsInput.addEventListener("input", () => {
+      clampLongSeconds();
+      updateEstimate();
+    });
+    typeSelect.addEventListener("change", updateEstimate);
+    updateEstimate();
+
+    const toast = document.getElementById("toast");
+    const promoInput = document.getElementById("promo-input");
+    const portfolioConsent = document.getElementById("portfolio-ok");
+    function syncPromoConsent() {
+      const usesFreeShort = promoInput.value.trim().toUpperCase() === "FREESHORTX";
+      portfolioConsent.required = usesFreeShort;
+      portfolioConsent.setCustomValidity(usesFreeShort && !portfolioConsent.checked
+        ? "Para canjear FREESHORTX, autoriza que el video aparezca en el portafolio."
+        : "");
+    }
+    promoInput.addEventListener("input", syncPromoConsent);
+    portfolioConsent.addEventListener("change", syncPromoConsent);
+    document.getElementById("copy-code").addEventListener("click", async () => {
+      const code = document.getElementById("promo-code").textContent;
+      try {
+        await navigator.clipboard.writeText(code);
+        toast.textContent = "Código copiado: " + code;
+      } catch {
+        toast.textContent = "Tu código: " + code;
+      }
+      toast.classList.add("show");
+      window.setTimeout(() => toast.classList.remove("show"), 2200);
+      promoInput.value = code;
+      syncPromoConsent();
+    });
+
+    document.getElementById("copy-discord").addEventListener("click", async event => {
+      const username = "tofulinshiss";
+      const button = event.currentTarget;
+      try {
+        await navigator.clipboard.writeText(username);
+        button.textContent = "Copiado ✓";
+      } catch {
+        button.textContent = "Usuario: " + username;
+      }
+      window.setTimeout(() => { button.textContent = "Copiar usuario"; }, 2200);
+    });
+
+    const form = document.getElementById("order-form");
+    const formMessage = document.getElementById("form-message");
+    const submitButton = form.querySelector('button[type="submit"]');
+    const submitButtonLabel = submitButton.textContent;
+    const COOLDOWN_MS = 60_000;
+    const LAST_SEND_KEY = "tofu-order-last-success";
+    let lastSuccessfulSend = 0;
+    let sending = false;
+    let cooldownInterval = null;
+
+    function cooldownRemaining() {
+      try {
+        const savedTime = Number(localStorage.getItem(LAST_SEND_KEY)) || 0;
+        lastSuccessfulSend = Math.max(lastSuccessfulSend, savedTime);
+      } catch { /* Keep the current-page cooldown if storage is unavailable. */ }
+      return Math.max(0, COOLDOWN_MS - (Date.now() - lastSuccessfulSend));
+    }
+
+    function renderCooldown() {
+      const remaining = cooldownRemaining();
+      if (remaining > 0) {
+        submitButton.disabled = true;
+        submitButton.textContent = `Espera ${Math.ceil(remaining / 1000)} s`;
+      } else if (!sending) {
+        submitButton.disabled = false;
+        submitButton.textContent = submitButtonLabel;
+      }
+      return remaining;
+    }
+
+    function startCooldown() {
+      lastSuccessfulSend = Date.now();
+      try { localStorage.setItem(LAST_SEND_KEY, String(lastSuccessfulSend)); } catch { /* The in-memory timer still applies. */ }
+      renderCooldown();
+      if (cooldownInterval) window.clearInterval(cooldownInterval);
+      cooldownInterval = window.setInterval(() => {
+        if (renderCooldown() <= 0) {
+          window.clearInterval(cooldownInterval);
+          cooldownInterval = null;
+        }
+      }, 1000);
+    }
+
+    if (renderCooldown() > 0) {
+      cooldownInterval = window.setInterval(() => {
+        if (renderCooldown() <= 0) {
+          window.clearInterval(cooldownInterval);
+          cooldownInterval = null;
+        }
+      }, 1000);
+    }
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (sending) return;
+      if (renderCooldown() > 0) {
+        formMessage.className = "form-message error";
+        formMessage.textContent = "Espera un minuto después de cada solicitud enviada antes de enviar otra.";
+        return;
+      }
+      syncPromoConsent();
+      if (!form.reportValidity()) {
+        if (promoInput.value.trim().toUpperCase() === "FREESHORTX" && !portfolioConsent.checked) {
+          formMessage.className = "form-message error";
+          formMessage.textContent = "Para usar FREESHORTX, primero autoriza que el video de prueba aparezca en el portafolio.";
+        }
+        return;
+      }
+      if (window.location.protocol === "file:") {
+        formMessage.className = "form-message error";
+        formMessage.textContent = "El formulario solo puede enviar solicitudes desde la página publicada. Ábrela mediante un enlace web para enviar tu mensaje.";
+        return;
+      }
+      const data = Object.fromEntries(new FormData(form).entries());
+      data._replyto = data.email;
+      data.portfolioPermission = document.getElementById("portfolio-ok").checked;
+      sending = true;
+      submitButton.disabled = true;
+      submitButton.textContent = "Enviando…";
+      const controller = new AbortController();
+      const requestTimeout = window.setTimeout(() => controller.abort(), 15000);
+      try {
+        const response = await fetch(ORDER_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify(data),
+          signal: controller.signal
+        });
+        const result = await response.json();
+        if (!response.ok || result.success === false || result.success === "false") throw new Error("No se pudo enviar");
+        form.reset();
+        formMessage.className = "form-message";
+        formMessage.textContent = "¡Solicitud enviada! Te responderé pronto para coordinar los detalles.";
+        syncPromoConsent();
+        startCooldown();
+      } catch (error) {
+        formMessage.className = "form-message error";
+        formMessage.textContent = error.name === "AbortError"
+          ? "El servicio tardó más de 15 segundos. No pude confirmar el envío; revisa tu correo antes de volver a intentarlo."
+          : "No se pudo conectar con el servicio de correo. Revisa tu conexión y vuelve a intentarlo desde la página publicada.";
+      } finally {
+        window.clearTimeout(requestTimeout);
+        sending = false;
+        renderCooldown();
+      }
+    });
+  </script>
+</body>
+</html>
