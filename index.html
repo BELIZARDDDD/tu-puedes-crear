@@ -62,14 +62,20 @@
     .hero-copy strong { color: var(--paper); }
     .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
     .button { min-height: 52px; padding: 13px 18px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; border: 1px solid var(--lilac); color: var(--ink); background: var(--lilac); font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .025em; box-shadow: 4px 4px 0 #543d6d; transition: transform .15s ease, box-shadow .15s ease, background .15s ease; }
-    .button:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #543d6d; background: var(--lilac-bright); }
+    .button:hover { transform: none; box-shadow: 2px 2px 0 #543d6d; background: var(--lilac-bright); }
+    @keyframes button-bounce {
+      0%, 100% { transform: translateY(0); }
+      35% { transform: translateY(-4px); }
+      65% { transform: translateY(0); }
+      82% { transform: translateY(-1px); }
+    }
     .button.secondary { background: transparent; color: var(--paper); box-shadow: none; border-color: #57505f; }
     .button.secondary:hover { border-color: var(--lilac); color: var(--lilac-bright); }
     .micro { color: var(--muted); font: clamp(14px, 1.1vw, 16px)/1.6 var(--mono); }
     .micro a { color: var(--lilac-bright); text-underline-offset: 3px; }
     .hero-art { min-height: 480px; position: relative; display: grid; justify-items: center; align-items: center; }
     .pixel-scene { width: min(100%, 440px); min-height: 460px; position: relative; display: grid; place-items: center; }
-    .pixel-scene::before { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(rgba(198,160,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(198,160,255,.07) 1px, transparent 1px); background-size: 18px 18px; mask-image: radial-gradient(ellipse at center, #000 35%, transparent 82%); }
+    .pixel-scene::before { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(rgba(198,160,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(198,160,255,.07) 1px, transparent 1px); background-size: 18px 18px; mask-image: radial-gradient(ellipse at center, #000 35%, transparent 82%); transform: translate3d(0, var(--grid-parallax-y, 0px), 0); }
     .pixel-gengar { position: relative; z-index: 1; display: block; width: min(100%, 440px); height: auto; image-rendering: pixelated; filter: drop-shadow(8px 8px 0 #110f14); }
     .hero-actions .button { min-height: 64px; padding: 17px 24px; font-size: 14px; }
     section { padding: 86px 0; }
@@ -174,6 +180,13 @@
     .social-info span, .social-info small { display: block; color: var(--muted); font: 10px var(--mono); text-transform: uppercase; }
     .social-info strong { display: block; margin: 7px 0; color: var(--paper); font: 600 14px var(--mono); overflow-wrap: anywhere; }
     .social-card .button { min-height: 48px; padding: 11px 13px; font-size: 14px; }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+      .nav-links a:not(.nav-cta) { transition: color .18s ease; }
+      .nav-cta { transition: background .15s ease, transform .15s ease; }
+      .button:hover, .nav-cta:hover { animation: button-bounce .42s ease; }
+      .service, .price-box, .calc-box, .portfolio-feature, .social-card, .tool-card, .coupon { transition: transform .18s ease, border-color .18s ease; }
+      .service:hover, .price-box:hover, .calc-box:hover, .portfolio-feature:hover, .social-card:hover, .tool-card:hover, .coupon:hover { transform: translateY(-3px); border-color: var(--lilac); }
+    }
     .contact-title { margin: 10px 0 20px; }
     .contact-title h2 { margin: 0; width: 100%; }
     .contact { background: #141316; border-top: 1px solid #28252e; }
@@ -194,6 +207,8 @@
     .footer-inner { display: flex; justify-content: space-between; gap: 16px; }
     .toast { position: fixed; bottom: 20px; left: 50%; z-index: 25; transform: translate(-50%, 15px); opacity: 0; pointer-events: none; padding: 13px 18px; color: var(--ink); background: var(--lime); font: 12px var(--mono); transition: .2s ease; }
     .toast.show { opacity: 1; transform: translate(-50%,0); }
+    .reveal-ready [data-reveal] { opacity: 0; translate: 0 16px; transition: opacity .55s ease, translate .55s cubic-bezier(.2,.7,.2,1), transform .18s ease, border-color .18s ease; }
+    .reveal-ready [data-reveal].is-visible { opacity: 1; translate: 0 0; }
     @media (max-width: 780px) {
       .nav { min-height: 72px; }.brand { gap: 10px; font-size: 12px; }.brand-mark { width: 42px; height: 21px; }.nav-links { gap: 12px; }.nav-links a:not(.nav-cta) { display: none; }.nav-cta { padding: 10px 13px; font-size: 11px; }
       .hero-grid, .price-layout, .about-grid, .contact-grid, .portfolio-feature { grid-template-columns: 1fr; }
@@ -242,7 +257,12 @@
       .form-email-icon { top: -60px; right: -12px; width: 56px; height: 56px; }
     }
     :focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+      .reveal-ready [data-reveal] { opacity: 1 !important; translate: none !important; }
+      .pixel-scene::before { transform: none !important; }
+      .button:hover, .nav-cta:hover { transform: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -417,6 +437,51 @@
     const estimate = document.getElementById("estimate");
     const calcHint = document.getElementById("calc-hint");
     const usd = amount => "$" + amount.toFixed(2);
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const hasFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+    if (!prefersReducedMotion && "IntersectionObserver" in window) {
+      const revealTargets = document.querySelectorAll(
+        ".section-head, .proof-grid > div, .portfolio-feature, .service, .price-box, .calc-box, .promo-box, .about-grid > div, .social-head, .social-card, .contact-copy, .contact-grid > form"
+      );
+      const revealObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          entry.target.classList.toggle("is-visible", entry.isIntersecting);
+        });
+      }, { threshold: 0.12, rootMargin: "0px 0px -24px 0px" });
+
+      revealTargets.forEach(element => {
+        element.setAttribute("data-reveal", "");
+        revealObserver.observe(element);
+      });
+      document.documentElement.classList.add("reveal-ready");
+    }
+
+    const pixelScene = document.querySelector(".pixel-scene");
+    if (!prefersReducedMotion && hasFinePointer && pixelScene) {
+      let parallaxFrame = 0;
+      let lastScrollY = window.scrollY;
+      let parallaxOffset = 0;
+      const updateParallax = () => {
+        const currentScrollY = window.scrollY;
+        const scrollDelta = currentScrollY - lastScrollY;
+        if (scrollDelta < 0) {
+          parallaxOffset = 0;
+        } else if (scrollDelta > 0) {
+          parallaxOffset = Math.min(16, parallaxOffset + scrollDelta * 0.035);
+        }
+        pixelScene.style.setProperty("--grid-parallax-y", `${parallaxOffset.toFixed(2)}px`);
+        lastScrollY = currentScrollY;
+        parallaxFrame = 0;
+      };
+      const scheduleParallax = () => {
+        if (parallaxFrame) return;
+        parallaxFrame = window.requestAnimationFrame(updateParallax);
+      };
+      window.addEventListener("scroll", scheduleParallax, { passive: true });
+      window.addEventListener("resize", scheduleParallax, { passive: true });
+      updateParallax();
+    }
 
     function updateEstimate() {
       const kind = typeSelect.value;
@@ -502,62 +567,37 @@
     const formMessage = document.getElementById("form-message");
     const submitButton = form.querySelector('button[type="submit"]');
     const submitButtonLabel = submitButton.textContent;
-    const COOLDOWN_MS = 60_000;
-    const LAST_SEND_KEY = "tofu-order-last-success";
-    let lastSuccessfulSend = 0;
+    const DAILY_SEND_LIMIT = 10;
+    const DAILY_SEND_PREFIX = "tofu-order-daily-";
     let sending = false;
-    let cooldownInterval = null;
 
-    function cooldownRemaining() {
-      try {
-        const savedTime = Number(localStorage.getItem(LAST_SEND_KEY)) || 0;
-        lastSuccessfulSend = Math.max(lastSuccessfulSend, savedTime);
-      } catch { /* Keep the current-page cooldown if storage is unavailable. */ }
-      return Math.max(0, COOLDOWN_MS - (Date.now() - lastSuccessfulSend));
+    function localDateKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     }
 
-    function renderCooldown() {
-      const remaining = cooldownRemaining();
-      if (remaining > 0) {
-        submitButton.disabled = true;
-        submitButton.textContent = `Espera ${Math.ceil(remaining / 1000)} s`;
-      } else if (!sending) {
-        submitButton.disabled = false;
-        submitButton.textContent = submitButtonLabel;
+    async function getEmailStorageKey(email) {
+      if (!window.crypto || !window.crypto.subtle) throw new Error("No se pudo verificar el límite de envíos.");
+      const normalizedEmail = email.trim().toLowerCase();
+      const digest = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(normalizedEmail));
+      const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+      return DAILY_SEND_PREFIX + hash;
+    }
+
+    function getDailySendCount(storageKey, today) {
+      const saved = localStorage.getItem(storageKey);
+      if (!saved) return 0;
+      const record = JSON.parse(saved);
+      if (record.date !== today) return 0;
+      if (!Number.isInteger(record.count) || record.count < 0) {
+        throw new Error("No se pudo verificar el límite de envíos.");
       }
-      return remaining;
-    }
-
-    function startCooldown() {
-      lastSuccessfulSend = Date.now();
-      try { localStorage.setItem(LAST_SEND_KEY, String(lastSuccessfulSend)); } catch { /* The in-memory timer still applies. */ }
-      renderCooldown();
-      if (cooldownInterval) window.clearInterval(cooldownInterval);
-      cooldownInterval = window.setInterval(() => {
-        if (renderCooldown() <= 0) {
-          window.clearInterval(cooldownInterval);
-          cooldownInterval = null;
-        }
-      }, 1000);
-    }
-
-    if (renderCooldown() > 0) {
-      cooldownInterval = window.setInterval(() => {
-        if (renderCooldown() <= 0) {
-          window.clearInterval(cooldownInterval);
-          cooldownInterval = null;
-        }
-      }, 1000);
+      return record.count;
     }
 
     form.addEventListener("submit", async event => {
       event.preventDefault();
       if (sending) return;
-      if (renderCooldown() > 0) {
-        formMessage.className = "form-message error";
-        formMessage.textContent = "Espera un minuto después de cada solicitud enviada antes de enviar otra.";
-        return;
-      }
       syncPromoConsent();
       if (!form.reportValidity()) {
         if (promoInput.value.trim().toUpperCase() === "FREESHORTX" && !portfolioConsent.checked) {
@@ -571,10 +611,35 @@
         formMessage.textContent = "El formulario solo puede enviar solicitudes desde la página publicada. Ábrela mediante un enlace web para enviar tu mensaje.";
         return;
       }
+      sending = true;
+      submitButton.disabled = true;
+      submitButton.textContent = "Verificando…";
+      const email = document.getElementById("client-email").value;
+      const today = localDateKey();
+      let storageKey;
+      let sentToday;
+      try {
+        storageKey = await getEmailStorageKey(email);
+        sentToday = getDailySendCount(storageKey, today);
+      } catch {
+        formMessage.className = "form-message error";
+        formMessage.textContent = "No pude verificar el límite de envíos en este navegador. Activa el almacenamiento del sitio e inténtalo de nuevo.";
+        sending = false;
+        submitButton.disabled = false;
+        submitButton.textContent = submitButtonLabel;
+        return;
+      }
+      if (sentToday >= DAILY_SEND_LIMIT) {
+        formMessage.className = "form-message error";
+        formMessage.textContent = "Este correo ya alcanzó el máximo de 10 solicitudes de hoy desde este navegador. Podrás enviar otra mañana.";
+        sending = false;
+        submitButton.disabled = false;
+        submitButton.textContent = submitButtonLabel;
+        return;
+      }
       const data = Object.fromEntries(new FormData(form).entries());
       data._replyto = data.email;
       data.portfolioPermission = document.getElementById("portfolio-ok").checked;
-      sending = true;
       submitButton.disabled = true;
       submitButton.textContent = "Enviando…";
       const controller = new AbortController();
@@ -588,11 +653,23 @@
         });
         const result = await response.json();
         if (!response.ok || result.success === false || result.success === "false") throw new Error("No se pudo enviar");
+        const newSentToday = sentToday + 1;
+        let limitSaved = true;
+        try {
+          localStorage.setItem(storageKey, JSON.stringify({ date: today, count: newSentToday }));
+        } catch {
+          limitSaved = false;
+        }
         form.reset();
         formMessage.className = "form-message";
-        formMessage.textContent = "¡Solicitud enviada! Te responderé pronto para coordinar los detalles.";
+        if (!limitSaved) {
+          formMessage.textContent = "¡Solicitud enviada! No pude guardar el límite diario en este navegador; no reenvíes la solicitud.";
+        } else if (newSentToday >= DAILY_SEND_LIMIT) {
+          formMessage.textContent = "¡Solicitud enviada! Alcanzaste el máximo de 10 solicitudes para este correo hoy. Podrás enviar otra mañana.";
+        } else {
+          formMessage.textContent = `¡Solicitud enviada! Te responderé pronto. Te quedan ${DAILY_SEND_LIMIT - newSentToday} solicitudes hoy para este correo.`;
+        }
         syncPromoConsent();
-        startCooldown();
       } catch (error) {
         formMessage.className = "form-message error";
         formMessage.textContent = error.name === "AbortError"
@@ -601,7 +678,8 @@
       } finally {
         window.clearTimeout(requestTimeout);
         sending = false;
-        renderCooldown();
+        submitButton.disabled = false;
+        submitButton.textContent = submitButtonLabel;
       }
     });
   </script>
