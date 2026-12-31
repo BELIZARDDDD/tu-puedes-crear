@@ -400,11 +400,8 @@
     <section class="contact" id="pedido">
       <div class="wrap contact-grid">
         <div class="contact-copy"><div class="kicker">EMPECEMOS</div><div class="contact-title"><h2>Cuéntame tu idea.</h2></div><p>Cuéntame qué quieres editar, cuánto dura y qué estilo tienes en mente. Te responderé para confirmar disponibilidad, plazo y precio.</p><div class="payment-line">PAGOS: <span>PayPal</span> · <span>BancoEstado Chile</span><br><small>Coordinamos el método al confirmar el proyecto.</small></div><img class="contact-hearts" src="assets/gifs/love-hearts.gif" alt="" aria-hidden="true" loading="lazy"></div>
-        <form id="order-form" action="https://formsubmit.co/sofia.cabrera1311@gmail.com" method="POST">
+        <form id="order-form" method="POST" target="_blank">
           <img class="form-email-icon" src="assets/email-icon.png" alt="" aria-hidden="true">
-          <input type="hidden" name="_subject" value="Nueva solicitud de edición | Portafolio de Tofu">
-          <input type="hidden" name="_replyto" id="replyto-email">
-          <input type="hidden" name="_next" id="form-next">
           <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
           <div class="form-grid">
             <div class="field"><label for="client-name">Tu nombre</label><input id="client-name" name="name" required autocomplete="name" placeholder="¿Cómo te llamas?"></div>
@@ -568,38 +565,10 @@
     const formMessage = document.getElementById("form-message");
     const submitButton = form.querySelector('button[type="submit"]');
     const submitButtonLabel = submitButton.textContent;
-    if (new URLSearchParams(window.location.search).get("pedido") === "enviado") {
-      formMessage.textContent = "¡Solicitud enviada! Te responderé pronto para coordinar los detalles.";
-    }
-    const DAILY_SEND_LIMIT = 10;
-    const DAILY_SEND_PREFIX = "tofu-order-daily-";
+    const APPS_SCRIPT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxJfLkYo2yGlncWErS1-IKoBpPQ3Z2vB3ty2dvmUHAykto4qoU6j3WmvC0eF8VZyTjR/exec";
     let sending = false;
 
-    function localDateKey() {
-      const now = new Date();
-      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-    }
-
-    async function getEmailStorageKey(email) {
-      if (!window.crypto || !window.crypto.subtle) throw new Error("No se pudo verificar el límite de envíos.");
-      const normalizedEmail = email.trim().toLowerCase();
-      const digest = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(normalizedEmail));
-      const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
-      return DAILY_SEND_PREFIX + hash;
-    }
-
-    function getDailySendCount(storageKey, today) {
-      const saved = localStorage.getItem(storageKey);
-      if (!saved) return 0;
-      const record = JSON.parse(saved);
-      if (record.date !== today) return 0;
-      if (!Number.isInteger(record.count) || record.count < 0) {
-        throw new Error("No se pudo verificar el límite de envíos.");
-      }
-      return record.count;
-    }
-
-    form.addEventListener("submit", async event => {
+    form.addEventListener("submit", event => {
       event.preventDefault();
       if (sending) return;
       syncPromoConsent();
@@ -615,49 +584,19 @@
         formMessage.textContent = "El formulario solo puede enviar solicitudes desde la página publicada. Ábrela mediante un enlace web para enviar tu mensaje.";
         return;
       }
+      if (!APPS_SCRIPT_WEB_APP_URL) {
+        formMessage.className = "form-message error";
+        formMessage.textContent = "El envío por Gmail todavía no está conectado. El dueño del sitio debe configurar el enlace del backend.";
+        return;
+      }
+
       sending = true;
       submitButton.disabled = true;
-      submitButton.textContent = "Verificando…";
-      const email = document.getElementById("client-email").value;
-      const today = localDateKey();
-      let storageKey;
-      let sentToday;
-      try {
-        storageKey = await getEmailStorageKey(email);
-        sentToday = getDailySendCount(storageKey, today);
-      } catch {
-        formMessage.className = "form-message error";
-        formMessage.textContent = "No pude verificar el límite de envíos en este navegador. Activa el almacenamiento del sitio e inténtalo de nuevo.";
-        sending = false;
-        submitButton.disabled = false;
-        submitButton.textContent = submitButtonLabel;
-        return;
-      }
-      if (sentToday >= DAILY_SEND_LIMIT) {
-        formMessage.className = "form-message error";
-        formMessage.textContent = "Este correo ya alcanzó el máximo de 10 solicitudes de hoy desde este navegador. Podrás enviar otra mañana.";
-        sending = false;
-        submitButton.disabled = false;
-        submitButton.textContent = submitButtonLabel;
-        return;
-      }
-      const data = Object.fromEntries(new FormData(form).entries());
-      try {
-        const newSentToday = sentToday + 1;
-        localStorage.setItem(storageKey, JSON.stringify({ date: today, count: newSentToday }));
-      } catch {
-        formMessage.className = "form-message error";
-        sending = false;
-        submitButton.disabled = false;
-        submitButton.textContent = submitButtonLabel;
-        formMessage.textContent = "No pude guardar el límite de envíos en este navegador. Activa el almacenamiento del sitio e inténtalo de nuevo.";
-        return;
-      }
-      form.querySelector("#replyto-email").value = data.email;
-      form.querySelector("#form-next").value = new URL("?pedido=enviado", window.location.href).href;
-      submitButton.disabled = true;
       submitButton.textContent = "Enviando…";
+      form.action = APPS_SCRIPT_WEB_APP_URL;
       form.submit();
+      formMessage.className = "form-message";
+      formMessage.textContent = "Se abrió una pestaña para procesar el pedido. Sigue el mensaje que aparezca allí.";
     });
   </script>
 </body>
