@@ -651,8 +651,20 @@
           body: JSON.stringify(data),
           signal: controller.signal
         });
-        const result = await response.json();
-        if (!response.ok || result.success === false || result.success === "false") throw new Error("No se pudo enviar");
+        const responseText = await response.text();
+        let result;
+        try {
+          result = JSON.parse(responseText);
+        } catch {
+          throw new Error(`El servicio devolvió una respuesta inválida (HTTP ${response.status}).`);
+        }
+        if (!result || typeof result !== "object" || Array.isArray(result)) {
+          throw new Error(`El servicio devolvió una respuesta inválida (HTTP ${response.status}).`);
+        }
+        if (!response.ok || result.success === false || result.success === "false") {
+          const serviceMessage = typeof result.message === "string" ? result.message.trim() : "";
+          throw new Error(serviceMessage || `FormSubmit rechazó la solicitud (HTTP ${response.status}).`);
+        }
         const newSentToday = sentToday + 1;
         let limitSaved = true;
         try {
@@ -672,9 +684,13 @@
         syncPromoConsent();
       } catch (error) {
         formMessage.className = "form-message error";
-        formMessage.textContent = error.name === "AbortError"
-          ? "El servicio tardó más de 15 segundos. No pude confirmar el envío; revisa tu correo antes de volver a intentarlo."
-          : "No se pudo conectar con el servicio de correo. Revisa tu conexión y vuelve a intentarlo desde la página publicada.";
+        if (error.name === "AbortError") {
+          formMessage.textContent = "El servicio tardó más de 15 segundos. No pude confirmar el envío; revisa tu correo antes de volver a intentarlo.";
+        } else if (error instanceof TypeError) {
+          formMessage.textContent = "No pude conectar con FormSubmit. Revisa la conexión o si el navegador bloqueó la solicitud.";
+        } else {
+          formMessage.textContent = `FormSubmit: ${error.message}`;
+        }
       } finally {
         window.clearTimeout(requestTimeout);
         sending = false;
