@@ -403,6 +403,8 @@
         <form id="order-form" action="https://formsubmit.co/sofia.cabrera1311@gmail.com" method="POST">
           <img class="form-email-icon" src="assets/email-icon.png" alt="" aria-hidden="true">
           <input type="hidden" name="_subject" value="Nueva solicitud de edición | Portafolio de Tofu">
+          <input type="hidden" name="_replyto" id="replyto-email">
+          <input type="hidden" name="_next" id="form-next">
           <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
           <div class="form-grid">
             <div class="field"><label for="client-name">Tu nombre</label><input id="client-name" name="name" required autocomplete="name" placeholder="¿Cómo te llamas?"></div>
@@ -426,7 +428,6 @@
   <script>
     // FormSubmit reenvía las solicitudes al correo indicado en este endpoint.
     // La primera solicitud requiere confirmar la dirección desde el correo de activación.
-    const ORDER_ENDPOINT = "https://formsubmit.co/ajax/sofia.cabrera1311@gmail.com";
     const typeSelect = document.getElementById("calc-type");
     const longField = document.getElementById("long-field");
     const shortField = document.getElementById("short-field");
@@ -567,6 +568,9 @@
     const formMessage = document.getElementById("form-message");
     const submitButton = form.querySelector('button[type="submit"]');
     const submitButtonLabel = submitButton.textContent;
+    if (new URLSearchParams(window.location.search).get("pedido") === "enviado") {
+      formMessage.textContent = "¡Solicitud enviada! Te responderé pronto para coordinar los detalles.";
+    }
     const DAILY_SEND_LIMIT = 10;
     const DAILY_SEND_PREFIX = "tofu-order-daily-";
     let sending = false;
@@ -638,65 +642,22 @@
         return;
       }
       const data = Object.fromEntries(new FormData(form).entries());
-      data._replyto = data.email;
-      data.portfolioPermission = document.getElementById("portfolio-ok").checked;
-      submitButton.disabled = true;
-      submitButton.textContent = "Enviando…";
-      const controller = new AbortController();
-      const requestTimeout = window.setTimeout(() => controller.abort(), 15000);
       try {
-        const response = await fetch(ORDER_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify(data),
-          signal: controller.signal
-        });
-        const responseText = await response.text();
-        let result;
-        try {
-          result = JSON.parse(responseText);
-        } catch {
-          throw new Error(`El servicio devolvió una respuesta inválida (HTTP ${response.status}).`);
-        }
-        if (!result || typeof result !== "object" || Array.isArray(result)) {
-          throw new Error(`El servicio devolvió una respuesta inválida (HTTP ${response.status}).`);
-        }
-        if (!response.ok || result.success === false || result.success === "false") {
-          const serviceMessage = typeof result.message === "string" ? result.message.trim() : "";
-          throw new Error(serviceMessage || `FormSubmit rechazó la solicitud (HTTP ${response.status}).`);
-        }
         const newSentToday = sentToday + 1;
-        let limitSaved = true;
-        try {
-          localStorage.setItem(storageKey, JSON.stringify({ date: today, count: newSentToday }));
-        } catch {
-          limitSaved = false;
-        }
-        form.reset();
-        formMessage.className = "form-message";
-        if (!limitSaved) {
-          formMessage.textContent = "¡Solicitud enviada! No pude guardar el límite diario en este navegador; no reenvíes la solicitud.";
-        } else if (newSentToday >= DAILY_SEND_LIMIT) {
-          formMessage.textContent = "¡Solicitud enviada! Alcanzaste el máximo de 10 solicitudes para este correo hoy. Podrás enviar otra mañana.";
-        } else {
-          formMessage.textContent = `¡Solicitud enviada! Te responderé pronto. Te quedan ${DAILY_SEND_LIMIT - newSentToday} solicitudes hoy para este correo.`;
-        }
-        syncPromoConsent();
-      } catch (error) {
+        localStorage.setItem(storageKey, JSON.stringify({ date: today, count: newSentToday }));
+      } catch {
         formMessage.className = "form-message error";
-        if (error.name === "AbortError") {
-          formMessage.textContent = "El servicio tardó más de 15 segundos. No pude confirmar el envío; revisa tu correo antes de volver a intentarlo.";
-        } else if (error instanceof TypeError) {
-          formMessage.textContent = "No pude conectar con FormSubmit. Revisa la conexión o si el navegador bloqueó la solicitud.";
-        } else {
-          formMessage.textContent = `FormSubmit: ${error.message}`;
-        }
-      } finally {
-        window.clearTimeout(requestTimeout);
         sending = false;
         submitButton.disabled = false;
         submitButton.textContent = submitButtonLabel;
+        formMessage.textContent = "No pude guardar el límite de envíos en este navegador. Activa el almacenamiento del sitio e inténtalo de nuevo.";
+        return;
       }
+      form.querySelector("#replyto-email").value = data.email;
+      form.querySelector("#form-next").value = new URL("?pedido=enviado", window.location.href).href;
+      submitButton.disabled = true;
+      submitButton.textContent = "Enviando…";
+      form.submit();
     });
   </script>
 </body>
